@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+/* Custom striped pattern for the warm-amber/orange progress bar */
+.striped-amber-bar {
+  background-image: repeating-linear-gradient(-45deg,
+      #F59E42,
+      #F59E42 10px,
+      #E08728 10px,
+      #E08728 20px);
+}
+
+.striped-plum-bar {
+  background-image: repeating-linear-gradient(-45deg,
+      #4B355A,
+      #4B355A 8px,
+      #3B2947 8px,
+      #3B2947 16px);
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A1A1AA;
+}
