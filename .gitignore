@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 .vercel
+audio/
+recordings/*.webm
+recordings/*.png
+
 .env
 .env.local
 
@@ -25,3 +29,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+audio/
+recordings/*.webm
+recordings/*.png
+
