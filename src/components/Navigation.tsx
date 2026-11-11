@@ -10,6 +10,7 @@ import {
   Command
 } from 'lucide-react';
 import { NdrQueueItem } from '../types/dispatch';
+import { isNdrActive } from '../utils/ndrStatus';
 
 export type ActiveTab = 'overview' | 'ndr-queue' | 'address-digipin' | 'governance';
 
@@ -49,13 +50,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   const [showSearchResults, setShowSearchResults] = useState(false);
 
   const activeNdrCount =
-    ndrCount ??
-    ndrQueue.filter(
-      (n) =>
-        !n.case_status.startsWith('RESOLVED') &&
-        n.case_status !== 'REATTEMPT_APPROVED' &&
-        n.case_status !== 'REATTEMPT_SCHEDULED'
-    ).length;
+    ndrCount ?? ndrQueue.filter(isNdrActive).length;
 
   const searchResults = searchQuery.trim()
     ? ndrQueue.filter(

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { NdrQueueItem } from '../types/dispatch';
 import { maskPhone, maskAddressLine } from '../utils/piiMasking';
+import { isNdrActive, isNdrProcessed } from '../utils/ndrStatus';
 
 interface NDRQueueViewProps {
   ndrQueue: NdrQueueItem[];
@@ -55,16 +56,32 @@ export const NDRQueueView: React.FC<NDRQueueViewProps> = ({
   const [selectedReasonCode, setSelectedReasonCode] = useState<string>('ALL');
   const [searchFilter, setSearchFilter] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Queue Visibility Mode: 'pending' (actionable), 'processed' (shift history), or 'all'
+  const [queueViewMode, setQueueViewMode] = useState<'pending' | 'processed' | 'all'>('pending');
 
   // Filter by hub
   const hubFiltered = selectedHubId === 'ALL'
     ? ndrQueue
     : ndrQueue.filter((item) => item.hub_id === selectedHubId);
 
+  // Dynamic reactive partitioning based on live case_status
+  const activeNdrs = hubFiltered.filter(isNdrActive);
+  const processedNdrs = hubFiltered.filter(isNdrProcessed);
+  const activeCount = activeNdrs.length;
+  // Shift recovered count combines the session recoveredCount and any resolved NDRs in this view
+  const shiftRecoveredCount = Math.max(recoveredCount, processedNdrs.length);
+
+  // Scoped list determined by queue visibility toggle
+  const scopedList = queueViewMode === 'pending'
+    ? activeNdrs
+    : queueViewMode === 'processed'
+      ? processedNdrs
+      : hubFiltered;
+
   // Filter by reason code
   const reasonFiltered = selectedReasonCode === 'ALL'
-    ? hubFiltered
-    : hubFiltered.filter((item) => item.ndr_reason_code === selectedReasonCode);
+    ? scopedList
+    : scopedList.filter((item) => item.ndr_reason_code === selectedReasonCode);
 
   // Search filter
   const displayedList = reasonFiltered.filter((item) => {
@@ -121,19 +138,24 @@ export const NDRQueueView: React.FC<NDRQueueViewProps> = ({
       <div className="bg-white rounded-[24px] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#E5E5E5]/60">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-100">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl font-extrabold text-zinc-900 tracking-tight">
                 NDR Recovery & Exception Resolution Queue
               </h2>
-              <span className="bg-[#0F172A] text-white font-mono font-bold text-xs px-2.5 py-0.5 rounded-full">
-                {hubFiltered.length} Active Queue
+              <span className={`font-mono font-bold text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1.5 transition-colors ${
+                activeCount > 0
+                  ? 'bg-[#0F172A] text-white'
+                  : 'bg-emerald-100 text-emerald-800'
+              }`}>
+                {activeCount > 0 && (
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                )}
+                <span>{activeCount} Active Queue</span>
               </span>
-              {recoveredCount > 0 && (
-                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  {recoveredCount} Recovered in Shift
-                </span>
-              )}
+              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{shiftRecoveredCount} Recovered in Shift</span>
+              </span>
             </div>
             <p className="text-xs text-zinc-500 mt-1">
               Deterministic HITL routing under Standardized Last-Mile Exception Protocols
@@ -154,19 +176,22 @@ export const NDRQueueView: React.FC<NDRQueueViewProps> = ({
           </div>
         </div>
 
-        {/* Taxonomy Categories Tabs */}
+        {/* Taxonomy Categories Tabs with Live Dynamic Reactive Counters */}
         <div className="flex items-center gap-2 overflow-x-auto pt-4 pb-1 scrollbar-none">
           {reasonCodes.map((cat) => {
             const isSelected = selectedReasonCode === cat.code;
+            // Dynamic reactive count: in pending mode, shows only active; in other modes, shows scoped count
             const count = cat.code === 'ALL'
-              ? hubFiltered.length
-              : hubFiltered.filter((i) => i.ndr_reason_code === cat.code).length;
+              ? (queueViewMode === 'pending' ? activeCount : scopedList.length)
+              : (queueViewMode === 'pending'
+                  ? activeNdrs.filter((i) => i.ndr_reason_code === cat.code).length
+                  : scopedList.filter((i) => i.ndr_reason_code === cat.code).length);
 
             return (
               <button
                 key={cat.code}
                 onClick={() => setSelectedReasonCode(cat.code)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${isSelected
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${isSelected
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-zinc-700'
                   }`}
@@ -179,6 +204,80 @@ export const NDRQueueView: React.FC<NDRQueueViewProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* Queue Visibility Segmented Switcher (Requirement 3: Pending Action vs Processed / Shift History) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 mt-3 border-t border-zinc-100">
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button
+              type="button"
+              onClick={() => {
+                setQueueViewMode('pending');
+                setSelectedReasonCode('ALL');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                queueViewMode === 'pending'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${queueViewMode === 'pending' ? 'bg-white' : 'bg-rose-500'} animate-pulse`}></span>
+              <span>Pending Action ({activeCount})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQueueViewMode('processed');
+                setSelectedReasonCode('ALL');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                queueViewMode === 'processed'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Processed / Shift History ({shiftRecoveredCount})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setQueueViewMode('all');
+                setSelectedReasonCode('ALL');
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                queueViewMode === 'all'
+                  ? 'bg-[#0F172A] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>All Cases ({hubFiltered.length})</span>
+            </button>
+          </div>
+
+          <div className="text-xs text-slate-500 font-medium">
+            {queueViewMode === 'pending' && (
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                Awaiting dispatcher action. Resolved cases are automatically moved to Shift History.
+              </span>
+            )}
+            {queueViewMode === 'processed' && (
+              <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                Viewing resolved, rescheduled, and reattempt-approved exceptions for this shift.
+              </span>
+            )}
+            {queueViewMode === 'all' && (
+              <span className="flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                Viewing total queue snapshot ({hubFiltered.length} exceptions across active hub).
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -224,19 +323,19 @@ export const NDRQueueView: React.FC<NDRQueueViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Hub filter */}
+            {/* Hub filter with dynamic reactive active counts */}
             <select
               value={selectedHubId}
               onChange={(e) => onSelectHubId(e.target.value)}
               className="bg-zinc-50 border border-zinc-200 text-xs font-semibold px-3 py-1.5 rounded-full text-zinc-800 outline-none focus:border-plum"
             >
-              <option value="ALL">All Hubs (60 NDRs)</option>
-              <option value="HUB-HYD">HUB-HYD (Hyderabad)</option>
-              <option value="HUB-BEN">HUB-BEN (Bengaluru)</option>
-              <option value="HUB-MUM">HUB-MUM (Mumbai)</option>
-              <option value="HUB-CHE">HUB-CHE (Chennai)</option>
-              <option value="HUB-DEL">HUB-DEL (Delhi)</option>
-              <option value="HUB-PUN">HUB-PUN (Pune)</option>
+              <option value="ALL">All Hubs ({ndrQueue.filter(isNdrActive).length} Active)</option>
+              <option value="HUB-HYD">HUB-HYD ({ndrQueue.filter((n) => n.hub_id === 'HUB-HYD' && isNdrActive(n)).length} Active)</option>
+              <option value="HUB-BEN">HUB-BEN ({ndrQueue.filter((n) => n.hub_id === 'HUB-BEN' && isNdrActive(n)).length} Active)</option>
+              <option value="HUB-MUM">HUB-MUM ({ndrQueue.filter((n) => n.hub_id === 'HUB-MUM' && isNdrActive(n)).length} Active)</option>
+              <option value="HUB-CHE">HUB-CHE ({ndrQueue.filter((n) => n.hub_id === 'HUB-CHE' && isNdrActive(n)).length} Active)</option>
+              <option value="HUB-DEL">HUB-DEL ({ndrQueue.filter((n) => n.hub_id === 'HUB-DEL' && isNdrActive(n)).length} Active)</option>
+              <option value="HUB-PUN">HUB-PUN ({ndrQueue.filter((n) => n.hub_id === 'HUB-PUN' && isNdrActive(n)).length} Active)</option>
             </select>
 
             {/* Local Search Input */}

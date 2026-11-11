@@ -11,6 +11,7 @@ import {
   PinCohort,
   CarrierScorecardItem
 } from './types/dispatch';
+import { isNdrActive } from './utils/ndrStatus';
 import { Navigation, ActiveTab } from './components/Navigation';
 import { LeftRail } from './components/LeftRail';
 import { TopBentoCards } from './components/TopBentoCards';
@@ -223,12 +224,10 @@ export const App: React.FC = () => {
       }
     : hubKpis.find((h) => h.hub_id === selectedHubId) || hubKpis[0];
 
-  // Pending exceptions count (filtered by active hub)
+  // Pending exceptions count (filtered by active hub) derived reactively via isNdrActive
   const pendingExceptions = selectedHubId === 'ALL'
-    ? ndrQueue.filter((n) => !n.case_status.startsWith('RESOLVED') && n.case_status !== 'REATTEMPT_APPROVED' && n.case_status !== 'REATTEMPT_SCHEDULED')
-    : ndrQueue.filter(
-        (n) => n.hub_id === selectedHubId && !n.case_status.startsWith('RESOLVED') && n.case_status !== 'REATTEMPT_APPROVED' && n.case_status !== 'REATTEMPT_SCHEDULED'
-      );
+    ? ndrQueue.filter(isNdrActive)
+    : ndrQueue.filter((n) => n.hub_id === selectedHubId && isNdrActive(n));
 
   // Delivered Count derived from active_shipments and fadr_pct
   const deliveredCount = Math.round((activeHubData.active_shipments * activeHubData.fadr_pct) / 100);
@@ -548,6 +547,7 @@ export const App: React.FC = () => {
           : item
       )
     );
+    setRecoveredCount((c) => c + 1);
 
     appendAuditLog(
       'SENT_REALTIME_ALERT',
@@ -669,6 +669,7 @@ export const App: React.FC = () => {
         return order;
       })
     );
+    setRecoveredCount((c) => c + items.length);
 
     appendAuditLog(
       'BATCH_ALERTS_DISPATCHED',
