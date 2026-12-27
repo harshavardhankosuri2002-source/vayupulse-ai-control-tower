@@ -64,3 +64,7 @@ export const rows = [
 ];
 // city, first-try arrivals out of 100, parcels counted
 export const cities = [["Bengaluru",90.9,254],["Chennai",89.4,235],["Delhi",88.5,243],["Hyderabad",87.2,235],["Mumbai",87.8,278],["Pune",89.8,255]];
+// number, city, kind, km past its service date (0 means ready)
+export const vehicles = [[1,"Hyderabad","Truck",0],[2,"Bengaluru","Scooter",0],[3,"Mumbai","Auto",12],[4,"Delhi","Scooter",152],[5,"Pune","Truck",0],[6,"Chennai","Truck",0],[7,"Hyderabad","Scooter",0],[8,"Bengaluru","Truck",0],[9,"Mumbai","Van",0],[10,"Delhi","Scooter",0],[11,"Pune","Van",0],[12,"Chennai","Truck",0],[13,"Hyderabad","Truck",0],[14,"Bengaluru","Van",0],[15,"Mumbai","Truck",0],[16,"Delhi","Truck",0],[17,"Pune","Scooter",0],[18,"Chennai","Auto",0],[19,"Hyderabad","Auto",0],[20,"Bengaluru","Van",0],[21,"Mumbai","Van",0],[22,"Delhi","Auto",0],[23,"Pune","Van",0],[24,"Chennai","Scooter",0],[25,"Hyderabad","Auto",0],[26,"Bengaluru","Auto",0],[27,"Mumbai","Truck",0],[28,"Delhi","Scooter",0],[29,"Pune","Auto",0],[30,"Chennai","Van",0]];
+// name, first-try arrivals out of 100, parcels counted
+export const companies = [["Delhivery",89.5,589],["BlueDart",87.8,362],["XpressBees",89.5,296],["Shadowfax",88.5,253]];

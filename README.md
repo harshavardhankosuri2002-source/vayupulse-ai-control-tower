@@ -15,6 +15,24 @@ Four questions, always in this order (`bestStep` in `src/parcels.js`):
 3. Is the address wrong or missing something? If so, fix it.
 4. Do they still want it? If so, send it again.
 
+## What you can do
+
+| Page | What it does |
+|---|---|
+| Parcels | One home, one parcel, one suggested step |
+| Map | Puts each area in its real place and finds the shortest round. Opens the same stops in Google Maps for real roads |
+| List | Search, narrow, send all ready parcels together, save the list as a file |
+| Results | What was sorted, why parcels miss their homes, vehicles that need a check, delivery companies side by side |
+| How it works | The rules, what changed from the first version, what is real and what is a sample |
+
+From **Call customer** you can also open:
+
+- **The voice assistant.** A practice call in English, Hindi or Telugu. You play the customer. It speaks and listens in the browser (listening works best in Chrome), Gemini works out what was meant, and nothing changes until you confirm.
+- **A ready message** in three languages. It opens in WhatsApp; you pick the person and press send.
+- **The customer's page**, as a demo. A real one needs private links and a database.
+
+Live van tracking is left out on purpose: there are no real vans to track.
+
 ## The helper
 
 `api/chat.js` runs on the server and talks to Google's Gemini.

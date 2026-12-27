@@ -21,4 +21,9 @@ r = await ask('7', [call('get_parcel', { number: 7 }), say('Already sorted.')], 
 assert.equal((await ask('hi', [], {}, { origin: 'https://evil.test' })).status, 403);
 r = await ask('list', [call('list_parcels', {}), say('ok')], { city: 'Pune' }); { const l = seen[1].body.contents.at(-1).parts[0].functionResponse.response.result; assert.equal(l.city, 'Pune'); assert(l.parcels.every(p => p.city === 'Pune')); }
 r = await ask('send 258 again', [call('suggest_step', { number: 258, step: 'send_again' }), say('Fix the address first.')]); assert.deepEqual(r.steps, []);
+const hear = async (words, s, number = 7) => { script = s; seen = []; const r = await POST(new Request('https://x.test/api/chat', { method: 'POST', headers: { host: 'x.test' }, body: JSON.stringify({ call: { number, words } }) })); return { status: r.status, ...(await r.json()) }; };
+assert.equal((await hear('do not cancel, 98765 43210', [say('{"meaning":"again"}')])).meaning, 'again'); assert(!JSON.stringify(seen[0].body.contents).includes('43210'));
+assert.deepEqual(await hear('new house', [say('{"meaning":"fix","address":"Gate 2"}')]), { status: 200, meaning: 'fix', address: 'Gate 2' });
+assert.equal((await hear('hmm', [say('nonsense')])).meaning, 'unclear'); assert.equal((await hear('x', [say('{"meaning":"delete all"}')])).meaning, 'unclear');
+assert.equal((await hear('yes', [], 99999)).status, 400); assert.equal((await hear('yes', [{ status: 400 }])).status, 502);
 srv.close(); console.log('all helper checks passed');

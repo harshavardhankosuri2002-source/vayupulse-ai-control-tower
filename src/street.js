@@ -1,5 +1,5 @@
 // The picture: a street with one home for each parcel. Drawn in code, no image files.
-import { parcels } from './parcels.js';
+import { parcels, TIME } from './parcels.js';
 import { store } from './store.js';
 const W = 300, G = 440, art = document.getElementById('art'), scene = document.querySelector('.scene'), bub = scene.querySelector('.bub'), still = matchMedia('(prefers-reduced-motion:reduce)');
 const r = (x, y, w, h, f, o = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
@@ -7,7 +7,7 @@ const paint = [['#ef7f8e', '#c95468'], ['#4fc0b0', '#2f9488'], ['#ffd166', '#dda
 const ink = '#2a1238';
 function win(x, y, w, h, k) { return r(x - 5, y - 5, w + 10, h + 10, '#fff') + r(x, y, w, h, '#3b4a78') + `<g class="glow">${r(x, y, w, h, '#ffe08a')}</g>` + (k % 3 === 0 ? `<path d="M${x} ${y}h${w * .32}q-4 ${h * .6} -${w * .32} ${h * .8}z" fill="#fff" opacity=".85"/><path d="M${x + w} ${y}h-${w * .32}q4 ${h * .6} ${w * .32} ${h * .8}z" fill="#fff" opacity=".85"/>` : `<path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#fff" stroke-width="4"/>`) + r(x - 9, y + h + 4, w + 18, 7, '#fff'); }
 const awn = (x, y, w, c) => { let s = ''; const n = Math.round(w / 18); for (let i = 0; i < n; i++) s += `<path d="M${x + i * w / n} ${y}h${w / n}l${i < n / 2 ? -3 : 3} 24a${w / n / 2} 9 0 0 1 -${w / n} 0z" fill="${i % 2 ? '#fff' : c}"/>`; return s; };
-function home(p, i) {
+export function home(p, i) {
   const [c, d] = paint[[0, 1, 2, 3, 4, 5, 0, 2, 1, 4, 3, 5, 1][i]], w = 212, floors = [3, 2, 3, 2, 3, 2, 3, 3, 2, 3, 2, 3, 2][i], h = 88 * floors + 24, x = i * W + 44, y = G - h, k = i % 4; let s = '';
   if (k === 0) s += r(x + 130, y - 46, 46, 34, '#2b2f45', 'rx="7"') + r(x + 138, y - 53, 30, 8, '#2b2f45', 'rx="4"') + r(x + 134, y - 14, 5, 14, d) + r(x + 167, y - 14, 5, 14, d);
   if (k === 1) s += `<path d="M${x + 22} ${y}v-46M${x + 176} ${y}v-46" stroke="${ink}" stroke-width="4"/><path d="M${x + 22} ${y - 42}q77 20 154 0" fill="none" stroke="${ink}" stroke-width="2"/>` + [['#fff', 42, 30], ['#d6246e', 80, 26], ['#ffc93c', 114, 32]].map(([f, a, b]) => `<path d="M${x + a} ${y - 35}h28v${b}h-28z" fill="${f}"/>`).join('');
@@ -39,12 +39,12 @@ const MARK = {
   Pune: `<path d="M560 420q130-190 270-150q90-70 190 10q120 10 240 140z" fill="${F}"/><path d="M800 272v-40h16v12h14v-12h16v12h14v-12h16v12h14v-12h16v44z" fill="${F}"/><path d="M838 276v-14a10 12 0 0 1 20 0v14z" fill="${H}"/>`,
 };
 
-const RIDER = `<g id="ride"><g id="bob"><ellipse cx="0" cy="${G + 47}" rx="70" ry="6" fill="${ink}" opacity=".35"/><g transform="translate(0 ${G + 4})">
+export const RIDER = `<g id="ride"><g id="bob"><ellipse cx="0" cy="${G + 47}" rx="70" ry="6" fill="${ink}" opacity=".35"/><g transform="translate(0 ${G + 4})">
 <path d="M-54-26h44v42h-50q-4-24 6-42z" fill="#d6246e"/><rect x="-66" y="-74" width="52" height="46" rx="5" fill="#d39a5e"/><rect x="-46" y="-74" width="12" height="46" fill="#efd3a4"/><path d="M-12 14h34l16-54" stroke="#d6246e" stroke-width="13" fill="none" stroke-linejoin="round"/><path d="M30-46h22" stroke="${ink}" stroke-width="6" stroke-linecap="round"/><path d="M34-34q20 4 20 26l-14 4z" fill="#d6246e"/><circle cx="48" cy="-26" r="5" fill="#fff3b8"/>
 <path d="M-6-30q-6-46 14-48q18 4 14 50z" fill="#1f6f78"/><path d="M12-66l22 22" stroke="#1f6f78" stroke-width="12" stroke-linecap="round"/><path d="M4-28h22l-6 38" stroke="#2a1238" stroke-width="13" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10" cy="-94" r="17" fill="#ffc93c"/><path d="M12-100h18v14h-16z" fill="#8a5a3c"/><path d="M-7-94a17 17 0 0 1 34-3l-14 0v3z" fill="#ffc93c"/>
 <g fill="${ink}"><g class="wh" transform="translate(-38 26)"><circle r="18"/><circle r="8" fill="#fff"/><path d="M-2-17h4v34h-4z" fill="#8f97b5"/></g><g class="wh" transform="translate(52 26)"><circle r="18"/><circle r="8" fill="#fff"/><path d="M-2-17h4v34h-4z" fill="#8f97b5"/></g></g></g></g></g>`;
 const SUN = { a: 'translate(240px,190px)', b: 'translate(980px,90px)', c: 'translate(1040px,170px)', d: 'translate(430px,330px)' };
-const SIGN = { again: p => p.time, fix: () => 'New address', back: () => 'Sent back', wait: () => 'Call later' }, PAINT = { back: '#ffb3c2', wait: '#ffc93c' };
+const SIGN = { again: p => TIME[store.get(p)?.slot] || p.time, fix: () => 'New address', back: () => 'Sent back', wait: () => 'Call later' }, PAINT = { back: '#ffb3c2', wait: '#ffc93c' };
 let list = [], homes = new Map(), pans, ride, bob, wheels, sun, rx = -260, goal = -260, off = 0, now = null;
 
 export function build(city) {

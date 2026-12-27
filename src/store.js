@@ -8,7 +8,7 @@ export const store = {
   get city() { return s.city; }, set city(v) { s.city = v; save(); },
   get started() { return s.started; }, set started(v) { s.started = v; save(); },
   get: p => s.sorted[p.no],
-  set(p, end, extra) { s.sorted[p.no] = { end, extra, at: Date.now() }; save(); },
+  set(p, end, extra, slot) { s.sorted[p.no] = { end, extra, slot, at: Date.now() }; save(); },
   undo(p) { delete s.sorted[p.no]; save(); },
   clear(city) { parcels.filter(p => p.city === city).forEach(p => delete s.sorted[p.no]); save(); },
   sorted: city => parcels.filter(p => s.sorted[p.no] && (!city || p.city === city)).sort((a, b) => s.sorted[b.no].at - s.sorted[a.no].at),
