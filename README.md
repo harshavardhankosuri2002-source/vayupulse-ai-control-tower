@@ -4,7 +4,7 @@ Some parcels never reach their homes. VayuPulse shows a delivery desk what each 
 
 **Live site:** https://dispatch-agent-control-tower.vercel.app/
 
-Every parcel is a home on a painted street. The four choices are **send again**, **fix address**, **call customer** and **send back**.
+A clean work screen shows the queue on one side and one parcel on the other. The four choices are **send again**, **fix address**, **call customer** and **send back**.
 
 ## How it picks a step
 
@@ -19,8 +19,8 @@ Four questions, always in this order (`bestStep` in `src/parcels.js`):
 
 | Page | What it does |
 |---|---|
-| Home | What happens to a missed parcel, told as you scroll, then where to begin |
-| Parcels | One home, one parcel, one suggested step |
+| Home | What the site does, shown with the same parcels and rules the tool uses |
+| Parcels | The queue beside one parcel, with one suggested step |
 | Map | Puts each area in its real place and finds the shortest round. Opens the same stops in Google Maps for real roads |
 | List | Search, narrow, send all ready parcels together, save the list as a file |
 | Results | What was sorted, why parcels miss their homes, vehicles that need a check, delivery companies side by side |

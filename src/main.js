@@ -5,11 +5,9 @@ import { beginHome, drawHome } from './home.js';
 import { startCall } from './voice.js';
 import { startMessage } from './message.js';
 import { drawResults } from './results.js';
-import { row } from './street.js';
 import './chat.js';
 Object.assign(tools, { voice: startCall, message: startMessage });
 begin(); beginMap(setCity); beginHome();
-document.querySelector('.strip').innerHTML = row();
 const pages = [...document.querySelectorAll('.page')];
 function go(first) {
   const id = pages.some(p => '#' + p.id === location.hash) ? location.hash.slice(1) : 'home';
