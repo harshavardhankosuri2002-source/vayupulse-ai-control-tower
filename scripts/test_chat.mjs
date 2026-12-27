@@ -21,6 +21,9 @@ r = await ask('7', [call('get_parcel', { number: 7 }), say('Already sorted.')], 
 assert.equal((await ask('hi', [], {}, { origin: 'https://evil.test' })).status, 403);
 r = await ask('list', [call('list_parcels', {}), say('ok')], { city: 'Pune' }); { const l = seen[1].body.contents.at(-1).parts[0].functionResponse.response.result; assert.equal(l.city, 'Pune'); assert(l.parcels.every(p => p.city === 'Pune')); }
 r = await ask('send 258 again', [call('suggest_step', { number: 258, step: 'send_again' }), say('Fix the address first.')]); assert.deepEqual(r.steps, []);
+r = await ask('What about parcel 77?', [call('get_parcel', { number: 77 }), say('Call them first. I put a button on your screen.'), call('suggest_step', { number: 77, step: 'call_customer' }), say('Call them first. Tap the button.')]); assert.deepEqual(r.steps, [{ number: 77, step: 'call_customer' }]);
+r = await ask('What about parcel 77?', [call('get_parcel', { number: 77 }), say('Tap the button.'), say('Tap the button.')]); assert.deepEqual(r.steps, [{ number: 77, step: 'call_customer' }]);
+r = await ask('How much money?', [call('list_parcels', {}), say('ok')]); assert.match(JSON.stringify(seen[1].body.contents), /total_money_waiting":"₹1,32,878/);
 const hear = async (words, s, number = 7) => { script = s; seen = []; const r = await POST(new Request('https://x.test/api/chat', { method: 'POST', headers: { host: 'x.test' }, body: JSON.stringify({ call: { number, words } }) })); return { status: r.status, ...(await r.json()) }; };
 assert.equal((await hear('do not cancel, 98765 43210', [say('{"meaning":"again"}')])).meaning, 'again'); assert(!JSON.stringify(seen[0].body.contents).includes('43210'));
 assert.deepEqual(await hear('new house', [say('{"meaning":"fix","address":"Gate 2"}')]), { status: 200, meaning: 'fix', address: 'Gate 2' });
