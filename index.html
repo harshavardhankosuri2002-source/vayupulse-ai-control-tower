@@ -1,17 +1,54 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230F172A'><circle cx='12' cy='12' r='10'/><path d='m13 2-7 12h5l-1 8 8-12h-5l1-8z' fill='%232563EB'/></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="VayuPulse AI — Autonomous Last-Mile Control Tower. Predictive Dispatch, DIGIPIN 4m×4m Intelligence & Exception Orchestration." />
-    <title>VayuPulse AI — Autonomous Last-Mile Control Tower</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  </head>
-  <body class="bg-[#F4F6F9] text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<title>VayuPulse</title>
+<meta name="claude:search" content="A delivery desk game-like tool shown as a painted Indian street. Each home is waiting for a parcel that did not arrive. The person sees what the customer wants and sends it again, fixes the address, calls or sends it back.">
+<meta name="description" content="Some parcels never reach their homes. VayuPulse shows what each customer wants and helps a delivery desk choose what happens next.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b3b9c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffc93c'/><path d='M6 11l10-5 10 5v11l-10 5-10-5z' fill='%23c98f55' stroke='%232a1238' stroke-width='2'/><path d='M6 11l10 5 10-5M16 16v11' stroke='%232a1238' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#desk">Skip to parcels</a>
+<header class="top"><a class="brand" href="#desk">VayuPulse</a>
+<nav aria-label="Pages"><a href="#desk">Parcels</a><a href="#results">Results</a><a href="#how">How it works</a></nav>
+<button class="ask" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>Ask for help</button></header>
+
+<section class="page" id="desk">
+  <div class="scene"><i class="sky a"></i><i class="sky b"></i><i class="sky c"></i><i class="sky d"></i>
+    <svg id="art" viewBox="0 0 1280 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A street with one home for each parcel"></svg><div class="bub" aria-hidden="true"></div>
+    <label class="citypick"><span class="sr">City</span><select id="city"></select></label></div>
+  <div class="bar" hidden><span class="count"></span><span class="meter"><i></i></span><button class="undo" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6"/><path d="M4.600 10A8 8 0 1 1 5 16"/></svg>Undo</button></div>
+  <main></main>
+</section>
+
+<section class="page" id="results" hidden>
+  <div class="band night"><div class="wrap"><h1>In every city, about 1 in 10 parcels misses its home the first time.</h1><p class="lede">Each building has 100 windows. A lit window is a parcel that arrived on the first try, from a sample of 1,500.</p><div class="towers"></div></div><div class="road"></div></div>
+  <div class="band"><div class="wrap two"><div><h2>What you sorted</h2><div class="mine"></div></div><div><h2>Why parcels miss their homes</h2><p>All 60 sample parcels, in six cities.</p><div class="why"></div></div></div></div>
+</section>
+
+<section class="page" id="how" hidden>
+  <div class="band day"><div class="wrap"><h1>A missed parcel is a question: what does the customer want now?</h1><p class="lede">Delivery teams often get codes and charts. VayuPulse gives them one parcel, one answer and one suggested step.</p></div><svg class="strip" viewBox="0 0 1280 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
+  <div class="band"><div class="wrap"><h2>How it picks a step</h2><p>Four questions, always in this order. No secret score.</p><ol class="steps">
+    <li><b>Has anyone spoken to the customer?</b><span>If not</span><em class="call">Call customer</em></li>
+    <li><b>Did they say they don’t want it?</b><span>If so</span><em class="back">Send back</em></li>
+    <li><b>Is the address wrong or missing something?</b><span>If so</span><em class="fix">Fix address</em></li>
+    <li><b>Do they still want it?</b><span>If so</span><em class="again">Send again</em></li></ol></div></div>
+  <div class="band sun"><div class="wrap"><h2>What changed from the first version</h2><p>I tested my own first version, found where it could let people down, and rebuilt it.</p><div class="swap">
+    <div><p>The chat cancelled an order when someone wrote “do <b>not</b> cancel”.</p><p>The helper reads the full meaning. It can only suggest. A person decides.</p></div>
+    <div><p>It said messages were sent, even when they failed.</p><p>It never says something was sent when it was not.</p></div>
+    <div><p>A “live” map showed vans moving at random.</p><p>The made-up map is gone. The street is only a drawing.</p></div>
+    <div><p>The same number was different on different screens.</p><p>Every screen counts from one list.</p></div>
+    <div><p>A refresh wiped your work.</p><p>Your work stays in your browser, with Undo.</p></div></div></div></div>
+  <div class="band"><div class="wrap two"><div><h2>What is real, and what is a sample</h2><ul><li>The parcels, people and prices are samples.</li><li>No call, message or delivery is made from this site.</li><li>The steps, saved work and results really run.</li><li>The helper uses Google’s Gemini. Phone numbers and emails are removed before a message reaches it.</li><li>23 of the 60 sample parcels have no area in their address. The site points this out and does not guess.</li></ul></div>
+    <div><h2>What a real team would need next</h2><ul><li>Their own parcel list, kept up to date.</li><li>A sign-in for each worker.</li><li>The customer’s permission before any message.</li><li>A trial that counts how many parcels are saved.</li></ul><h2 class="gap">Built by Harsha</h2><p>I found the problems, set the rules and shaped the design, and built it with help from AI tools.</p><p><a href="https://github.com/harshavardhankosuri2002-source/vayupulse-ai-control-tower">See the code on GitHub</a></p></div></div></div>
+</section>
+
+<dialog class="chat" aria-labelledby="chat-h"><div class="chat-top"><svg viewBox="0 0 56 50" aria-hidden="true"><path d="M8 40V26a20 20 0 0 1 40 0v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#ffc93c"/><rect x="13" y="20" width="35" height="16" rx="8" fill="#3b4a78"/><path d="M20 25h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M26 6h4v12h-4z" fill="#d6246e"/></svg><div><h2 id="chat-h">Ask for help</h2><p>An AI helper. It suggests, you decide.</p></div><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="talk" role="log" aria-live="polite"></div><form class="write"><label class="sr" for="msg">Your message</label><input id="msg" maxlength="500" autocomplete="off" placeholder="Type your question"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button></form></dialog>
+<div class="say" role="status"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>
