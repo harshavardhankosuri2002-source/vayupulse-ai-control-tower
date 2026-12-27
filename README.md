@@ -19,6 +19,7 @@ Four questions, always in this order (`bestStep` in `src/parcels.js`):
 
 | Page | What it does |
 |---|---|
+| Home | What happens to a missed parcel, told as you scroll, then where to begin |
 | Parcels | One home, one parcel, one suggested step |
 | Map | Puts each area in its real place and finds the shortest round. Opens the same stops in Google Maps for real roads |
 | List | Search, narrow, send all ready parcels together, save the list as a file |

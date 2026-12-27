@@ -52,6 +52,8 @@ async function finish(kind, extra, slot) {
   now = l[at + 1] || l.find(x => x !== p) || null; step = 'choose'; busy = false; panel.classList.remove('out'); show(true);
 }
 export function setCity(c) { if (busy) return; store.city = c; pickCity.value = c; now = null; step = 'choose'; street.build(c); show(); }
+/** From the homepage: go straight to the first parcel in a city. */
+export function startIn(city) { store.started = true; setCity(city); }
 /** Opens one parcel at one step. The helper uses this too: it opens the step, the person still taps the button. */
 export function open(no, act = 'choose') { const p = parcels.find(x => x.no === no); if (busy || !p || store.get(p)) return false; store.started = true; if (p.city !== store.city) { store.city = p.city; pickCity.value = p.city; street.build(p.city); } now = p; step = act === 'again' ? 'choose' : act; show(true); return true; }
 /** Uses an answer that came from the voice assistant or the customer's page. */

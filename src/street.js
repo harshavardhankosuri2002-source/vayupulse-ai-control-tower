@@ -24,13 +24,13 @@ export function home(p, i) {
   s += r(x + 82, g - 3, 46, 20, '#fff', 'rx="4"') + `<text x="${x + 105}" y="${g + 13}" text-anchor="middle" font-size="16" font-weight="800" fill="${ink}">${p.no}</text>`;
   return `<g class="home" data-no="${p.no}"><g class="shape">${s}</g><g class="sign"><path d="M${x + 34} ${y + 2}v14M${x + 178} ${y + 2}v14" stroke="${ink}" stroke-width="4"/><rect x="${x + 14}" y="${y + 14}" width="184" height="42" rx="8" fill="#fff" stroke="${ink}" stroke-width="4"/><text x="${x + 106}" y="${y + 42}" text-anchor="middle" font-size="21" font-weight="800" fill="${ink}"></text></g></g>`;
 }
-const palm = (x, h) => `<path d="M${x} ${G}q10-${h * .5} -4-${h}" stroke="#6b4a3a" stroke-width="9" fill="none"/>` + [-150, -120, -75, -35, -5].map(a => `<path d="M0 0q34-24 66 6q-34-6-66-6" fill="#2f8f55" transform="translate(${x - 4} ${G - h}) rotate(${a + 20})"/>`).join('');
+export const palm = (x, h) => `<path d="M${x} ${G}q10-${h * .5} -4-${h}" stroke="#6b4a3a" stroke-width="9" fill="none"/>` + [-150, -120, -75, -35, -5].map(a => `<path d="M0 0q34-24 66 6q-34-6-66-6" fill="#2f8f55" transform="translate(${x - 4} ${G - h}) rotate(${a + 20})"/>`).join('');
 const min = (x, h, f) => `<path d="M${x - 9} 420v-${h}h18v${h}zM${x - 14} ${420 - h * .55}h28v8h-28zM${x - 14} ${420 - h}h28v8h-28z" fill="${f}"/><path d="M${x - 9} ${420 - h}q-5-18 9-34q14 16 9 34z" fill="${f}"/>`;
 const far = o => { let s = `<path d="M-400 420`; for (let i = 0; i < 26; i++) s += `v-${40 + (i * 37 + o) % 90}h${70 + (i * 23) % 60}V420`; return s + 'z" fill="#7a3f86" opacity=".32"/>'; };
 
 // One landmark shape per city, far behind the homes
 const F = '#7a3f86', H = '#e88a93';
-const MARK = {
+export const MARK = {
   Hyderabad: `<path d="M790 420v-120h180v120z" fill="${F}"/><path d="M842 420v-62a38 38 0 0 1 76 0v62z" fill="${H}"/>${min(790, 215, F)}${min(970, 215, F)}`,
   Mumbai: `<path d="M760 420v-150h40v-24h40v-20h80v20h40v24h40v150z" fill="${F}"/><path d="M846 420v-86a34 40 0 0 1 68 0v86zM782 420v-60a16 20 0 0 1 32 0v60zM946 420v-60a16 20 0 0 1 32 0v60z" fill="${H}"/><path d="M838 226q42-46 84 0z" fill="${F}"/>`,
   Delhi: `<path d="M800 420v-190h-10v-14h170v14h-10v190zM812 216v-18h126v18z" fill="${F}"/><path d="M842 420v-116a33 38 0 0 1 66 0v116z" fill="${H}"/><path d="M1052 420l10-230h30l10 230zM1050 330h54v7h-54zM1054 262h46v7h-46z" fill="${F}"/>`,
@@ -60,12 +60,12 @@ function hang(p, kind) { const h = homes.get(p.no); if (!h) return; h.querySelec
 
 export function show(p, quiet) {
   bub.classList.remove('on'); const i = p ? list.indexOf(p) : list.length - 1; now = quiet ? null : p;
-  const wide = innerWidth > 820; off = (!wide ? 640 : quiet ? 380 : 560) - (i * W + 150); pans.forEach(g => g.style.transform = `translateX(${off * g.dataset.k}px)`);
+  const wide = innerWidth > 960; off = (!wide ? 640 : quiet ? 380 : 560) - (i * W + 150); pans.forEach(g => g.style.transform = `translateX(${off * g.dataset.k}px)`);
   const s = p ? p.slot : 'd'; scene.querySelectorAll('.sky').forEach(e => e.classList.toggle('on', e.classList.contains(s))); scene.classList.toggle('dusk', s === 'd'); sun.style.transform = SUN[s]; sun.style.fill = s === 'd' ? '#ffd27a' : '#fff6c9';
   goal = !wide ? 470 : quiet ? 190 : 405; rx = still.matches ? goal : Math.min(rx, -40);
   if (now) setTimeout(() => { if (now !== p) return; bub.textContent = p.bubble; bub.classList.toggle('no', p.best === 'back'); place(); bub.classList.add('on'); }, still.matches ? 0 : 900);
 }
-function place() { const i = list.indexOf(now), h = now && homes.get(now.no); if (!h) return; const b = scene.getBoundingClientRect(); if (!b.width) return; const k = Math.max(b.width / 1280, b.height / 520), top = h.querySelector('.shape').getBBox().y, cx = (i * W + 236 + off - 640) * k + b.width / 2; bub.style.left = Math.min(cx, b.width - bub.offsetWidth - 12) + 'px'; bub.style.top = Math.max(innerWidth > 820 ? 82 : 120, b.height - (520 - top - 60) * k - bub.offsetHeight / 2) + 'px'; }
+function place() { const i = list.indexOf(now), h = now && homes.get(now.no); if (!h) return; const b = scene.getBoundingClientRect(); if (!b.width) return; const k = Math.max(b.width / 1280, b.height / 520), top = h.querySelector('.shape').getBBox().y, cx = (i * W + 236 + off - 640) * k + b.width / 2; bub.style.left = Math.min(cx, b.width - bub.offsetWidth - 12) + 'px'; bub.style.top = Math.max(innerWidth > 960 ? 82 : 120, b.height - (520 - top - 60) * k - bub.offsetHeight / 2) + 'px'; }
 const wait = ms => new Promise(f => setTimeout(f, still.matches ? 0 : ms));
 export async function done(p, kind) { bub.classList.remove('on'); now = null; hang(p, kind); await wait(650); goal = 1500; await wait(650); rx = -260; }
 export function undo(p) { (p ? [homes.get(p.no)] : [...homes.values()]).forEach(h => h?.classList.remove('sent', 'back', 'wait')); }

@@ -22,7 +22,7 @@ export const hush = () => synth?.cancel();
 export function listen(code = 'en-IN', live = () => {}) {
   return new Promise((ok, no) => { const e = new Ear(); let best = ''; e.lang = code; e.interimResults = true; e.onresult = r => { best = [...r.results].map(x => x[0].transcript).join(' '); live(best); }; e.onerror = x => no(new Error(x.error)); e.onend = () => best ? ok(best) : no(new Error('no-speech')); e.start(); });
 }
-let p, lang = 'en', turn = 0, brain = false;
+let then = () => {}, p, lang = 'en', turn = 0, brain = false;
 const line = (t, me) => { const d = document.createElement('p'); d.textContent = t; if (me) d.className = 'me'; const log = body.querySelector('.lines'); log.append(d); log.scrollTop = 1e6; };
 const low = h => { body.querySelector('.reply').innerHTML = h; const log = body.querySelector('.lines'); log.scrollTop = 1e6; };
 function choices() { const l = L[lang]; low(`<p class="tip">You play the customer. Tap an answer${canHear && brain ? ' or speak' : ''}.</p><div class="answers">${[['again', 'yes'], ['fix', 'fix'], ['back', 'no'], ['wait', 'later']].map(([k, t]) => `<button data-say="${k}">${l[t]}</button>`).join('')}</div>${canHear && brain ? `<button class="act main talk-btn" data-mic>${icon('mic')}<span>Speak your answer</span></button>` : ''}`); }
@@ -44,6 +44,6 @@ body.addEventListener('click', async e => { const b = e.target.closest('button')
   if (d.lang) { lang = d.lang; body.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   if ('start' in d) { const id = turn; low(''); await say(L[lang].hello(p)); if (id === turn) choices(); }
   if (d.say) { hush(); got(d.say, b.textContent); } if ('mic' in d) mic(); if ('again' in d) ring();
-  if (d.use) { const a = box.dataset.address; box.close(); let k = d.use; if (k === 'again' && p.badAddress) k = 'fix'; answer(p, k, k === 'fix' && a ? a : undefined); } });
+  if (d.use) { const a = box.dataset.address; box.close(); let k = d.use; if (k === 'again' && p.badAddress) k = 'fix'; answer(p, k, k === 'fix' && a ? a : undefined); then(); } });
 box.addEventListener('close', () => { turn++; hush(); box.classList.remove('talking'); }); box.querySelector('.x').addEventListener('click', () => box.close());
-export function startCall(parcel) { p = parcel; box.showModal(); ring(); }
+export function startCall(parcel, after = () => {}) { p = parcel; then = after; box.showModal(); ring(); }
